@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0f2f66">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' https://bimbelplusnglimut.github.io data: blob: https://lh3.googleusercontent.com; media-src 'self' blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com https://cdn.jsdelivr.net data: blob:; img-src 'self' https://bimbelplusnglimut.github.io data: blob: https://lh3.googleusercontent.com; media-src 'self' blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; object-src 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
   <meta name="robots" content="noindex, nofollow">
 <!-- PROGRESS: SELESAI = poin 1 (Beranda), 3 (Siswa & cetak kartu), 4 (Kelas), 2 (Absen), 5 (Catatan), 6 (Izin & Libur), 7 (Saldo & laporan resmi), 8 (Laporan), 10, baru: 1,2,3,4,5,6,8 (SEMUA SELESAI; tinggal uji di perangkat & sesuaikan backend). Terakhir: default potret, logo biru-oranye, watermark, salinan cetak, footer tanpa lokasi, gaya subjudul banner, hapus data tanpa keterangan, notif catatan terlewat, highlight siswa baru (keamanan), 9 (mata sandi sudah ada). BELUM: tidak ada (Izin/Libur, Saldo, Laporan) -->
@@ -26,6 +26,8 @@
 .pz-tag{display:inline-block;padding:2px 10px;border-radius:99px;background:#eaf1ff;color:var(--blue);font-size:12px;font-weight:600;white-space:nowrap}
 .pz-cnt{float:right;font-size:11px;color:var(--mu);margin-top:-2px}
 .pz-act{white-space:nowrap}
+.pzl-tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}.pzl-tabs button{flex:1;min-width:150px;border:1.5px solid var(--ln);background:#fff;color:var(--navy);border-radius:14px;padding:10px 14px;font:inherit;font-weight:700;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}.pzl-tabs button small{font-weight:500;color:var(--mu);font-size:11px}.pzl-tabs button.on{background:linear-gradient(135deg,#eee8ff,#ffe9d6);border-color:#b9a7f5;box-shadow:var(--sh)}.pzl-tabs button:focus-visible{outline:3px solid #9db8ee;outline-offset:2px}
+.pzl-cov{display:flex;gap:12px;align-items:flex-start;margin:10px 0;padding:10px;border:1px dashed var(--ln);border-radius:12px;background:#fafcff}.pzl-cvbox{flex:0 0 96px;aspect-ratio:3/4;border-radius:8px;background:#eef2fa;border:1px solid var(--ln);display:grid;place-items:center;overflow:hidden;text-align:center;font-size:11px;color:var(--mu);padding:4px}.pzl-bk{display:flex;gap:10px;align-items:center;min-width:0}.pzl-th{flex:0 0 auto;width:34px;height:46px;border-radius:5px;overflow:hidden;display:grid;place-items:center;background:#e9e4ff;border:1px solid var(--ln);box-shadow:0 2px 5px rgba(15,47,102,.12)}.pzl-th img{width:100%;height:100%;object-fit:cover;display:block}.pzl-th i{font-style:normal;font-size:16px}.pzl-th-peach{background:#ffe6d2}.pzl-th-sage{background:#dcefdc}.pzl-w{display:inline-block;margin-top:3px;padding:2px 8px;border-radius:99px;background:#fff4e0;color:#9a5b00;font-size:11px;font-weight:600;line-height:1.35;max-width:260px}.pzl-wbox{margin:6px 0 8px;padding:8px 12px;border-radius:10px;background:#fff4e0;border:1px solid #f3c98a;color:#7a4a00;font-size:12.5px}.pzl-wbox ul{margin:4px 0 0 18px;padding:0}.pzl-wbox li{margin:2px 0}.pzl-cvbox img{width:100%;height:100%;object-fit:cover;display:block}.pzl-cvact{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}.pzl-cvact .btn{padding:6px 10px;font-size:12px;margin:2px 0}@media(max-width:480px){.pzl-cov{flex-direction:column}.pzl-cvbox{flex-basis:auto;width:110px}}
 .pz-fil{display:flex;gap:8px;margin-bottom:12px}.pz-fil input,.pz-fil select{margin:0}.pz-fil select{width:auto}
 @media(max-width:700px){.pz-fil{flex-wrap:wrap}.pz-fil select{flex:1}}
 </style>
@@ -50,6 +52,15 @@ input[type=checkbox]{width:auto;margin:0 6px 0 0}
 .login-card{background:#fff;border-radius:20px;padding:26px;width:100%;max-width:380px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
 .login-logo{height:84px;width:100%;object-fit:contain;margin-bottom:6px}
 .login-card h1,.login-card p{text-align:center}.login-card p{margin-bottom:18px}
+/* @@AKSESCEPAT akses cepat di halaman login */
+.login{position:relative}
+.qa{position:absolute;z-index:20;top:14px;right:18px;display:flex;align-items:center;gap:6px;padding:5px 6px 5px 14px;border-radius:99px;background:rgba(10,33,71,.74);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.24);box-shadow:0 6px 18px rgba(0,0,0,.28);font:600 12.5px Poppins,system-ui,sans-serif}
+.qa span{color:#cfdcf5;font-size:11px;font-weight:600;letter-spacing:.02em;margin-right:2px}
+.qa a{color:#fff;text-decoration:none;padding:9px 14px;border-radius:99px;background:rgba(255,255,255,.13);white-space:nowrap;min-height:36px;display:inline-flex;align-items:center;gap:6px;transition:background .15s,transform .15s}
+.qa a:hover{background:var(--or);transform:translateY(-1px)}.qa a:focus-visible{outline:3px solid #ffd2ad;outline-offset:2px;background:var(--or)}
+@media(max-width:560px){.qa{left:10px;right:10px;top:10px;justify-content:center;padding:5px}.qa span{display:none}.qa a{flex:1;justify-content:center;padding:10px 6px;font-size:12px}}
+@media(max-width:560px){.qa a:only-of-type{flex:0 1 auto;padding:10px 22px}}
+@media(prefers-reduced-motion:reduce){.qa a{transition:none}.qa a:hover{transform:none}}
 #loginErr{display:block;margin-top:10px;color:var(--bad);text-align:center;min-height:18px}
 @media(max-width:700px){.login{justify-content:center}}
 
@@ -290,6 +301,7 @@ tr.baru td{background:#f2fbf6}tr.baru td:first-child{box-shadow:inset 3px 0 0 #3
 </head>
 <body>
 <section id="login" class="login">
+  <nav class="qa" aria-label="Akses cepat"><span>Akses cepat</span><a href="/">🏠 Web Utama</a><a href="/orangtua/">👨‍👩‍👧 Web Orang Tua</a></nav>
   <div class="lmid"><div class="lhero">
     <div class="lbg" role="img" aria-label="Duo robot maskot Bimbel PLUS di kelas"></div>
     <form id="loginForm" class="login-card">
@@ -341,7 +353,7 @@ const esc = s => String(s ?? '').replace(/[&<>"'`]/g, c => ({ '&': '&amp;', '<':
 const rp = n => (n < 0 ? '-' : '') + 'Rp ' + Math.abs(n).toLocaleString('id-ID');
 const MENU = [['beranda', 'Beranda', '🏠'], ['kelas', 'Kelas', '📚'], ['absen', 'Absen', '✅'], ['siswa', 'Siswa & Kartu ID', '🪪'], ['usulan', 'Usulan Kelas', '📥'], ['catatan', 'Catatan Belajar', '📝'], ['izin', 'Izin & Kehadiran', '🗓️'], ['saldo', 'Saldo & Paket', '💳'], ['laporan', 'Laporan', '📊'], ['pluszone', 'Kelola PLUS Zone', '⚡'], ['pengaturan', 'Pengaturan', '⚙️']];
 const LBL = { batas: 'Melebihi batas minus', habis: 'Habis', menipis: 'Menipis' };
-const BANNER = { pluszone: 'Atur aplikasi belajar yang tampil di Web Utama', kelas: 'Atur kelas, jadwal, dan siswa dengan mudah', absen: 'Scan kartu ID, saldo terpotong otomatis', catatan: 'Catat perkembangan belajar setiap siswa', izin: 'Pantau izin, libur, dan kehadiran siswa', usulan: 'Terima atau tolak usulan kelas dan pendaftaran baru' };
+const BANNER = { pluszone: 'Atur aplikasi belajar (PLUS LAB) dan buku digital (PLUS LIBRARY) di Web Utama', kelas: 'Atur kelas, jadwal, dan siswa dengan mudah', absen: 'Scan kartu ID, saldo terpotong otomatis', catatan: 'Catat perkembangan belajar setiap siswa', izin: 'Pantau izin, libur, dan kehadiran siswa', usulan: 'Terima atau tolak usulan kelas dan pendaftaran baru' };
 const pages = {};   // tahap berikutnya: pages.kelas = async (el) => {...}
 let who = 'Admin';
 
@@ -798,6 +810,7 @@ demo.siswaSimpan = async d => {
   const o = { saldo: 0, kartu_versi: 1, tgl_daftar: new Date().toISOString().slice(0, 10), ...s, id: 'PLUS' + String(n).padStart(3, '0') + (s.jk === 'P' ? 'F' : 'M') };
   D.siswa.push(o); return o;
 };
+demo.pinLihat = async () => ({ diketahui: false });
 demo.kartuBaru = async d => { const s = D.siswa.find(x => x.id === d.id); s.kartu_versi = (s.kartu_versi || 1) + 1; return { id: s.id, kartu_versi: s.kartu_versi }; };
 
 /* ---- pembuat kartu ---- */
@@ -935,9 +948,16 @@ function formSiswa(s, done, list) {
     <label>Alamat</label><input name="alamat" value="${esc(c.alamat)}">
     <label>Status</label><select name="status"><option value="aktif" ${c.status === 'aktif' ? 'selected' : ''}>Aktif</option><option value="nonaktif" ${c.status === 'nonaktif' ? 'selected' : ''}>Nonaktif</option></select>
     <label>Password login orang tua</label><div class="pwrow"><input name="password" minlength="4" ${s ? '' : 'required'} placeholder="${s ? 'Kosongkan bila tidak diubah' : 'Minimal 4 karakter'}" autocomplete="off"><button type="button" class="ico" id="pg" title="Buat acak">🎲</button></div>
-    <small>Password tersimpan terenkripsi dan tidak bisa dilihat lagi. Catat lalu berikan ke orang tua.</small>
+    ${s ? '<button type="button" class="btn ghost" id="lihatPin">👁️ Lihat PIN / password saat ini</button><p id="hasilPin" aria-live="polite"></p>' : ''}
+    <small>Untuk mengganti, isi kolom di atas lalu tekan Simpan siswa.</small>
     <div class="mact"><button type="button" class="btn ghost" data-x>Batal</button><button class="btn">Simpan siswa</button></div></form>`);
   m.querySelector('#pg').onclick = () => { m.querySelector('[name=password]').value = String(Math.floor(100000 + Math.random() * 900000)); };
+  const lp = m.querySelector('#lihatPin');
+  if (lp) lp.onclick = async () => {
+    const h = m.querySelector('#hasilPin'); h.textContent = 'Memeriksa…';
+    try { const r = await api('pinLihat', { id: s.id }); h.textContent = r.diketahui ? 'Saat ini: ' + r.pin : 'Belum tercatat. Muncul setelah orang tua masuk sekali, atau isi PIN baru lalu simpan.'; }
+    catch (e) { h.textContent = e.message; }
+  };
   m.querySelector('#sf').onsubmit = async e => {
     e.preventDefault(); const f = Object.fromEntries(new FormData(e.target));
     const siswa = { ...(s || {}), ...f, nama: f.nama.trim(), wa: f.wa.replace(/\D/g, '').replace(/^0/, '62') };
@@ -2207,7 +2227,9 @@ pages.pengaturan = async el => {
 
 
 /* ============================================================================
-   PLUS ZONE – kelola aplikasi belajar yang tampil di Web Utama (#plus-zone)
+   PLUS ZONE – kelola PLUS LAB (aplikasi belajar) dan PLUS LIBRARY (buku digital) di Web Utama (#plus-zone)
+   Halaman ini punya dua tab: PLUS LAB = bagian di bawah ini, PLUS LIBRARY = blok '@@PLUSLIBRARY' (pzLib/formLib) setelah formZone.
+   PLUS LAB bisa disembunyikan lewat isActive/status (kolom 'aktif' di sheet). Kontrak API PLUS LAB tidak berubah.
    Penyimpanan  : Google Sheet tab "PlusZone" lewat Apps Script yang SAMA dengan Kelas (CFG.API_URL)
    Aksi API     : zoneList (semua, termasuk draft) | zoneSimpan {item} | zoneHapus {id}
    Baca publik  : GET API_URL?aksi=pluszone  (hanya yang aktif) – dibaca Web Utama
@@ -2235,12 +2257,12 @@ demo.zoneUrut = async d => { (d.ids || []).forEach((id, i) => { const z = D.zone
 demo.zoneSimpan = async d => { const i = d.item, k = D.zone.findIndex(x => x.id === i.id); if (k >= 0) D.zone[k] = { ...i }; else D.zone.push({ ...i }); return i; };
 demo.zoneHapus = async d => { D.zone = D.zone.filter(x => x.id !== d.id); };
 
-pages.pluszone = async el => {
+async function pzLab(el) {
   let raw;
   try { raw = await api('zoneList'); }
   catch (e) {
     if (/Sesi/.test(e.message)) throw e;
-    el.innerHTML = `<div class="pz-note"><b>Backend PLUS Zone belum terpasang.</b><br>Server menjawab: <code>${esc(e.message)}</code><br>Tempel kode dari file <code>PlusZone_AppsScript.gs</code> ke proyek Apps Script, lalu <b>Deploy → Kelola deployment → Edit → Versi baru</b> (URL /exec tidak berubah), kemudian muat ulang halaman ini.</div>`;
+    el.innerHTML = `<div class="pz-note"><b>Backend PLUS Zone belum terpasang.</b><br>Server menjawab: <code>${esc(e.message)}</code><br>Tempel kode dari file <code>Code.gs</code> ke proyek Apps Script, lalu <b>Deploy → Kelola deployment → Edit → Versi baru</b> (URL /exec tidak berubah), kemudian muat ulang halaman ini.</div>`;
     return;
   }
   let list = (Array.isArray(raw) ? raw : (raw && raw.items) || []).map(pzNorm);
@@ -2251,7 +2273,7 @@ pages.pluszone = async el => {
     await api('zoneSimpan', { item: s }); list = [s]; toast('Data awal PLUS Zone dibuat');
   }
   list.sort((a, b) => a.urut - b.urut);
-  const F = { q: '', st: 'semua' }, muat = () => pages.pluszone(el);
+  const F = { q: '', st: 'semua' }, muat = () => pzLab(el);
   el.innerHTML = `<div id="pzRoot"><div class="bar"><span><b>${list.length}</b> aplikasi, ${list.filter(x => x.aktif).length} tampil di Web Utama</span><button class="btn" data-pz="new">+ Tambah aplikasi</button></div>
     <div class="card"><div class="pz-fil"><input id="pzq" type="search" placeholder="Cari nama, mapel, atau jenjang"><select id="pzs"><option value="semua">Semua status</option><option value="aktif">Aktif</option><option value="draft">Draft / disembunyikan</option></select></div>
     <div id="pzt"></div></div>
@@ -2290,7 +2312,7 @@ pages.pluszone = async el => {
     if (!e.target.closest('[data-pz="seed"]')) return;
     try { await api('zoneSimpan', { item: pzNorm({ ...PZ.SEED, id: pzId(), urut: 1 }) }); toast('Data awal dipulihkan'); muat(); } catch (err) { toast(err.message); }
   });
-};
+}
 
 function formZone(x, list, done) {
   const c = x || { nama: '', jenjang: 'SD', mapel: 'Matematika', deskripsi: '', url: 'https://', aktif: true, desain: 0 };
@@ -2317,6 +2339,299 @@ function formZone(x, list, done) {
     catch (err) { m.querySelector('#pzerr').textContent = err.message; }
   };
 }
+
+/* ============================================================================
+   PLUS LIBRARY – kelola buku digital yang tampil di Web Utama (tab PLUS Zone > PLUS LIBRARY)
+   Penyimpanan  : Google Sheet tab "PlusLibrary" lewat Apps Script yang SAMA (file PlusLibrary_AppsScript.gs)
+   Aksi API     : libList (semua, termasuk tersembunyi) | libSimpan {item} | libHapus {id} | libUrut {ids}
+   Baca publik  : GET API_URL?aksi=pluszone  -> { items, plusLabItems, plusLibraryItems }  (hanya yang aktif, TANPA lokasi PDF)
+   Item         : { id, judul, subjudul, jenjang, mapel, deskripsi, warna, coverUrl, sumber(link|drive), pdfUrl, driveId,
+                    totalHalaman, kunciMulai, kunciSelesai, isActive, status, unggulan, peringkat(0..3), urut,
+                    toc:[{grup,kode,judul,hal,latihan,kunci,isi}] }
+   Daftar isi   : diketik per baris  ->  # Nama grup   |   kode | judul | hal | latihan | kunci | isi singkat
+   Kunci jawab  : halaman >= kunciMulai disembunyikan dari Mode Siswa (terbuka untuk Pengajar/Admin)
+   ============================================================================ */
+const PZL = {
+  JENJANG: ['Pra-TK/TK', 'SD', 'SMP', 'SMA'], MAPEL: ['Matematika', 'Bahasa Indonesia', 'Bahasa Inggris', 'Latihan & Simulasi'],
+  WARNA: [['lav', 'Soft Lavender'], ['peach', 'Sunrise Peach'], ['sage', 'Sage Green']], DESKRIPSI_MAX: 220,
+  SEED: [{"judul":"Matematika TKA SD 2027","subjudul":"Materi dan Latihan Persiapan TKA SD","jenjang":"SD","mapel":"Matematika","warna":"lav","deskripsi":"Ringkasan materi, Trik PLUS, latihan soal, dan 2 paket simulasi TKA lengkap dengan kunci dan pembahasan. 17 sub bab dari bilangan sampai data.","totalHalaman":148,"kunciMulai":105,"kunciSelesai":148,"isActive":true,"unggulan":true,"peringkat":1,"urut":1,"toc":[{"grup":"Pembuka","kode":"","judul":"Sampul","hal":1,"latihan":0,"kunci":0,"isi":""},{"grup":"Pembuka","kode":"","judul":"Daftar Isi","hal":2,"latihan":0,"kunci":0,"isi":""},{"grup":"Pembuka","kode":"","judul":"Mengenal TKA SD 2027 dan Cara Memakai Buku","hal":3,"latihan":0,"kunci":0,"isi":"Format tes, kisi-kisi, rencana belajar"},{"grup":"Bab A · Bilangan","kode":"A.1","judul":"Bilangan Cacah, Nilai Tempat, dan Pembulatan","hal":5,"latihan":8,"kunci":105,"isi":"Nilai tempat, bilangan prima, bulat, pembulatan"},{"grup":"Bab A · Bilangan","kode":"A.2","judul":"Operasi Hitung Bilangan dan Operasi Hitung Campuran","hal":10,"latihan":13,"kunci":107,"isi":"Sifat operasi, KU-KA-BA-TAK, soal cerita"},{"grup":"Bab A · Bilangan","kode":"A.3","judul":"Faktor, Kelipatan, KPK dan FPB","hal":15,"latihan":18,"kunci":109,"isi":"Faktorisasi, KPK, FPB, soal cerita"},{"grup":"Bab A · Bilangan","kode":"A.4","judul":"Pecahan","hal":20,"latihan":23,"kunci":111,"isi":"Jenis, senilai, bandingkan, tambah kurang kali bagi, soal cerita"},{"grup":"Bab A · Bilangan","kode":"A.5","judul":"Desimal dan Persen","hal":25,"latihan":28,"kunci":113,"isi":"Konversi, operasi desimal, persen, diskon"},{"grup":"Bab A · Bilangan","kode":"A.6","judul":"Perbandingan dan Skala","hal":30,"latihan":32,"kunci":115,"isi":"Perbandingan, senilai, skala peta"},{"grup":"Bab A · Bilangan","kode":"A.7","judul":"Pangkat, Akar, dan Pola Bilangan (Pengayaan)","hal":34,"latihan":36,"kunci":117,"isi":"Kuadrat, akar, pola bilangan, kalimat matematika"},{"grup":"Bab B · Geometri dan Pengukuran","kode":"B.1","judul":"Satuan Panjang dan Berat","hal":38,"latihan":40,"kunci":119,"isi":"Konversi, penggaris, neraca, taksiran"},{"grup":"Bab B · Geometri dan Pengukuran","kode":"B.2","judul":"Satuan Waktu dan Volume","hal":42,"latihan":44,"kunci":121,"isi":"Satuan waktu, jam analog, lama waktu, volume"},{"grup":"Bab B · Geometri dan Pengukuran","kode":"B.3","judul":"Kecepatan (Laju), Jarak, dan Waktu","hal":46,"latihan":48,"kunci":123,"isi":"Rumus J-K-W, satuan, grafik, debit"},{"grup":"Bab B · Geometri dan Pengukuran","kode":"B.4","judul":"Sudut, Garis, dan Penaksiran Ukuran","hal":50,"latihan":53,"kunci":125,"isi":"Jenis sudut, busur, sudut jam, jumlah sudut"},{"grup":"Bab B · Geometri dan Pengukuran","kode":"B.5","judul":"Bangun Datar: Sifat, Keliling, dan Luas","hal":55,"latihan":59,"kunci":127,"isi":"Sifat bangun datar, keliling, luas, gabungan"},{"grup":"Bab B · Geometri dan Pengukuran","kode":"B.6","judul":"Kubus dan Balok","hal":61,"latihan":64,"kunci":129,"isi":"Unsur, volume, luas permukaan, jaring-jaring"},{"grup":"Bab B · Geometri dan Pengukuran","kode":"B.7","judul":"Bangun Ruang Gabungan dan Tampak Depan, Atas, Samping","hal":66,"latihan":69,"kunci":131,"isi":"Volume dan luas permukaan gabungan, kubus satuan, tampak"},{"grup":"Bab B · Geometri dan Pengukuran","kode":"B.8","judul":"Pengayaan: Prisma, Tabung, Kerucut, dan Bola","hal":71,"latihan":74,"kunci":133,"isi":"Volume dan luas permukaan prisma, tabung, kerucut, bola"},{"grup":"Bab C · Data","kode":"C.1","judul":"Penyajian Data","hal":76,"latihan":79,"kunci":135,"isi":"Turus, piktogram, diagram batang, garis, lingkaran"},{"grup":"Bab C · Data","kode":"C.2","judul":"Rata-rata, Median, dan Modus (Pengayaan)","hal":82,"latihan":84,"kunci":137,"isi":"Mean, median, modus, jangkauan, tabel frekuensi"},{"grup":"Bab D · Strategi dan Simulasi","kode":"D","judul":"Tipe Soal dan Strategi TKA","hal":86,"latihan":89,"kunci":139,"isi":"Bentuk soal, manajemen waktu, strategi, latihan campuran"},{"grup":"Bab D · Strategi dan Simulasi","kode":"R","judul":"Lembar Rumus Cepat","hal":91,"latihan":0,"kunci":0,"isi":"Ringkasan rumus untuk dibaca sebelum ujian"},{"grup":"Bab D · Strategi dan Simulasi","kode":"P1","judul":"Paket Simulasi 1","hal":94,"latihan":0,"kunci":141,"isi":"Prediksi soal TKA SD 2027, 30 soal dalam 75 menit"},{"grup":"Bab D · Strategi dan Simulasi","kode":"P2","judul":"Paket Simulasi 2","hal":99,"latihan":0,"kunci":145,"isi":"Prediksi soal TKA SD 2027, 30 soal dalam 75 menit"},{"grup":"Khusus Pengajar","kode":"KJ","judul":"Kunci Jawaban dan Pembahasan","hal":105,"latihan":0,"kunci":0,"isi":"Jawaban, langkah, dan penjelasan seluruh latihan dan simulasi"}],"sumber":"link","pdfUrl":"","driveId":"","coverUrl":""},{"judul":"Bahasa Indonesia TKA SD 2027","subjudul":"Materi dan Latihan Persiapan TKA SD","jenjang":"SD","mapel":"Bahasa Indonesia","warna":"peach","deskripsi":"Teks informasi, cerita fiksi, puisi, kohesi, kosakata, dan kebahasaan. 13 sub bab plus Simulasi TKA dengan kunci dan pembahasan.","totalHalaman":88,"kunciMulai":71,"kunciSelesai":88,"isActive":true,"unggulan":false,"peringkat":2,"urut":2,"toc":[{"grup":"Pembuka","kode":"","judul":"Sampul","hal":1,"latihan":0,"kunci":0,"isi":""},{"grup":"Pembuka","kode":"","judul":"Daftar Isi","hal":2,"latihan":0,"kunci":0,"isi":""},{"grup":"Bab A · Teks Informasi","kode":"A.1","judul":"Ide Pokok dan Struktur Paragraf","hal":3,"latihan":5,"kunci":72,"isi":"Ide pokok, kalimat utama dan penjelas, pola paragraf, judul"},{"grup":"Bab A · Teks Informasi","kode":"A.2","judul":"Teks Informasi: Jenis, Struktur, dan Informasi Tersurat","hal":7,"latihan":9,"kunci":73,"isi":"Jenis teks informasi, 5W+1H, menemukan informasi tersurat"},{"grup":"Bab A · Teks Informasi","kode":"A.3","judul":"Informasi Tersirat, Simpulan, Fakta dan Opini","hal":11,"latihan":13,"kunci":74,"isi":"Menyimpulkan, tujuan penulis, fakta-opini, makna kata konteks"},{"grup":"Bab A · Teks Informasi","kode":"A.4","judul":"Teks Visual: Tabel, Diagram, dan Bagan","hal":15,"latihan":17,"kunci":75,"isi":"Tabel, diagram batang, bagan alir, pengumuman, label kemasan"},{"grup":"Bab A · Teks Informasi","kode":"A.5","judul":"Merangkum dan Menyimpulkan Bacaan","hal":20,"latihan":22,"kunci":76,"isi":"Langkah merangkum, ciri rangkuman, simpulan, judul"},{"grup":"Bab B · Cerita Fiksi dan Puisi","kode":"B.1","judul":"Unsur Intrinsik Cerita Fiksi","hal":24,"latihan":26,"kunci":77,"isi":"Tema, tokoh, watak, latar, alur, sudut pandang, amanat"},{"grup":"Bab B · Cerita Fiksi dan Puisi","kode":"B.2","judul":"Jenis Fiksi, Nilai Karakter, dan Apresiasi","hal":28,"latihan":30,"kunci":78,"isi":"Fabel, legenda, dongeng, nilai moral, evaluasi, apresiasi"},{"grup":"Bab B · Cerita Fiksi dan Puisi","kode":"B.3","judul":"Puisi dan Pantun","hal":32,"latihan":34,"kunci":79,"isi":"Unsur puisi, majas, pantun, syair, gurindam"},{"grup":"Bab C · Kebahasaan","kode":"C.1","judul":"Kohesi: Pengacuan dan Konjungsi","hal":36,"latihan":38,"kunci":80,"isi":"Kata acuan, konjungsi antarkalimat dan antarparagraf"},{"grup":"Bab C · Kebahasaan","kode":"C.2","judul":"Kosakata: Makna Kata, Peribahasa, dan Ungkapan","hal":40,"latihan":42,"kunci":81,"isi":"Sinonim, antonim, homonim, peribahasa, ungkapan, majas"},{"grup":"Bab C · Kebahasaan","kode":"C.3","judul":"Kata, Imbuhan, Kata Baku, dan Ejaan","hal":44,"latihan":47,"kunci":82,"isi":"Jenis kata, imbuhan, kata baku, huruf kapital, tanda baca"},{"grup":"Bab C · Kebahasaan","kode":"C.4","judul":"Kalimat, Paragraf Acak, dan Teks Fungsional","hal":49,"latihan":51,"kunci":83,"isi":"Unsur kalimat, kalimat efektif, kalimat acak, undangan, surat"},{"grup":"Bab C · Kebahasaan","kode":"C.5","judul":"Materi Tambahan: Kata Ulang, Majemuk, Serapan, dan Singkatan","hal":53,"latihan":55,"kunci":84,"isi":"Kata ulang, kata majemuk, kata serapan, singkatan, akronim, kalimat langsung"},{"grup":"Bab D · Strategi dan Simulasi","kode":"D","judul":"Tipe Soal dan Strategi TKA (Simulasi TKA 1)","hal":57,"latihan":60,"kunci":85,"isi":"Bentuk soal, kompetensi, strategi P-L-U-S, Simulasi TKA 1"},{"grup":"Bab D · Strategi dan Simulasi","kode":"E","judul":"Simulasi TKA Bahasa Indonesia 2","hal":65,"latihan":65,"kunci":87,"isi":"Latihan tambahan: perkiraan soal TKA teks informasi, fiksi, puisi, pengumuman"},{"grup":"Bab D · Strategi dan Simulasi","kode":"Σ","judul":"Lembar Ringkasan Cepat","hal":70,"latihan":0,"kunci":0,"isi":"Rangkuman konsep dan trik semua sub bab"},{"grup":"Khusus Pengajar","kode":"KJ","judul":"Kunci Jawaban dan Pembahasan","hal":71,"latihan":0,"kunci":0,"isi":"Jawaban, langkah, dan penjelasan"}],"sumber":"link","pdfUrl":"","driveId":"","coverUrl":""},{"judul":"Matematika Kelas 5 Semester 1","subjudul":"Contoh struktur buku semester","jenjang":"SD","mapel":"Matematika","warna":"sage","deskripsi":"Contoh struktur buku semester: peta materi, sub bab A.1 sampai E.2, strategi, simulasi, ringkasan, dan kunci jawaban. Data contoh, sesuaikan dari Web Admin.","totalHalaman":89,"kunciMulai":72,"kunciSelesai":89,"isActive":true,"unggulan":false,"peringkat":3,"urut":3,"toc":[{"grup":"Pembuka","kode":"","judul":"Sampul","hal":1,"latihan":0,"kunci":0,"isi":""},{"grup":"Pembuka","kode":"","judul":"Daftar Isi","hal":2,"latihan":0,"kunci":0,"isi":""},{"grup":"Pembuka","kode":"","judul":"Peta Materi","hal":3,"latihan":0,"kunci":0,"isi":""},{"grup":"Bab A","kode":"A.1","judul":"Bilangan Cacah dan Nilai Tempat","hal":4,"latihan":0,"kunci":0,"isi":""},{"grup":"Bab A","kode":"A.2","judul":"Operasi Hitung Campuran","hal":9,"latihan":0,"kunci":0,"isi":""},{"grup":"Bab A","kode":"A.3","judul":"Faktor dan Kelipatan","hal":14,"latihan":0,"kunci":0,"isi":""},{"grup":"Bab B","kode":"B.1","judul":"Pecahan Senilai dan Perbandingan","hal":19,"latihan":0,"kunci":0,"isi":""},{"grup":"Bab B","kode":"B.2","judul":"Penjumlahan dan Pengurangan Pecahan","hal":24,"latihan":0,"kunci":0,"isi":""},{"grup":"Bab C","kode":"C.1","judul":"Desimal dan Persen","hal":29,"latihan":0,"kunci":0,"isi":""},{"grup":"Bab C","kode":"C.2","judul":"Perbandingan dan Skala","hal":34,"latihan":0,"kunci":0,"isi":""},{"grup":"Bab D","kode":"D.1","judul":"Satuan Panjang, Berat, dan Waktu","hal":39,"latihan":0,"kunci":0,"isi":""},{"grup":"Bab D","kode":"D.2","judul":"Kecepatan, Jarak, dan Waktu","hal":44,"latihan":0,"kunci":0,"isi":""},{"grup":"Bab E","kode":"E.1","judul":"Bangun Datar: Keliling dan Luas","hal":49,"latihan":0,"kunci":0,"isi":""},{"grup":"Bab E","kode":"E.2","judul":"Kubus dan Balok","hal":54,"latihan":0,"kunci":0,"isi":""},{"grup":"Penutup","kode":"F","judul":"Strategi","hal":65,"latihan":0,"kunci":0,"isi":""},{"grup":"Penutup","kode":"G","judul":"Simulasi","hal":67,"latihan":0,"kunci":0,"isi":""},{"grup":"Penutup","kode":"Σ","judul":"Ringkasan","hal":70,"latihan":0,"kunci":0,"isi":""},{"grup":"Khusus Pengajar","kode":"KJ","judul":"Kunci Jawaban","hal":72,"latihan":0,"kunci":0,"isi":""}],"sumber":"link","pdfUrl":"","driveId":"","coverUrl":""}]
+};
+const PZL_COVER_MAX = 32000;   // karakter data-URL sampul (sel Google Sheet maks. 50.000)
+const pzlCover = u => { u = String(u || '').trim(); return /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(u) && u.length <= 45000 ? u : pzHttps(u); };
+const pzlId = () => 'LB' + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 5).toUpperCase();
+const pzlInt = (v, d = 0) => { const n = parseInt(v, 10); return Number.isFinite(n) && n >= 0 ? n : d; };
+function pzlTocParse(teks) {
+  const toc = [], err = []; let grup = '';
+  String(teks || '').split(/\r?\n/).forEach((baris, i) => {
+    const t = baris.trim(); if (!t) return;
+    if (t[0] === '#') { grup = t.replace(/^#+\s*/, '').slice(0, 80); return; }
+    const p = t.split('|').map(s => s.trim());
+    if (p.length < 3) { err.push(`Baris ${i + 1}: isi minimal "kode | judul | halaman"`); return; }
+    const hal = parseInt(p[2], 10); if (!(hal >= 1)) { err.push(`Baris ${i + 1}: halaman "${p[2]}" harus angka ≥ 1`); return; }
+    if (!p[1]) { err.push(`Baris ${i + 1}: judul kosong`); return; }
+    toc.push({ grup, kode: p[0] === '-' ? '' : p[0].slice(0, 10), judul: p[1].slice(0, 140), hal, latihan: pzlInt(p[3]), kunci: pzlInt(p[4]), isi: (p[5] || '').slice(0, 200) });
+  });
+  return { toc, err };
+}
+function pzlTocText(toc) {
+  let g = null, out = [];
+  (toc || []).forEach(t => { if ((t.grup || '') !== g) { g = t.grup || ''; if (g) out.push('# ' + g); } out.push([t.kode || '-', t.judul, t.hal, t.latihan || '', t.kunci || '', t.isi || ''].join(' | ').replace(/( \| )+$/, '')); });
+  return out.join('\n');
+}
+const pzlNorm = i => {
+  const peringkat = pzlInt(i.peringkat), toc = typeof i.toc === 'string' ? (() => { try { return JSON.parse(i.toc); } catch (e) { return []; } })() : (Array.isArray(i.toc) ? i.toc : []);
+  const aktif = i.isActive != null ? aktifYa(i.isActive) : (i.aktif != null ? aktifYa(i.aktif) : !/^(tersembunyi|sembunyi|draft)$/i.test(String(i.status || '')));
+  return {
+    id: String(i.id || ''), judul: String(i.judul || '').trim().slice(0, 90), subjudul: String(i.subjudul || '').trim().slice(0, 100),
+    jenjang: PZL.JENJANG.includes(i.jenjang) ? i.jenjang : 'SD', mapel: PZL.MAPEL.includes(i.mapel) ? i.mapel : 'Latihan & Simulasi',
+    deskripsi: String(i.deskripsi || '').slice(0, PZL.DESKRIPSI_MAX), warna: PZL.WARNA.some(w => w[0] === i.warna) ? i.warna : 'lav',
+    coverUrl: pzlCover(i.coverUrl || i.cover_url), sumber: i.sumber === 'drive' ? 'drive' : 'link', pdfUrl: pzHttps(i.pdfUrl || i.pdf_url), driveId: String(i.driveId || i.drive_id || '').trim(),
+    totalHalaman: pzlInt(i.totalHalaman != null ? i.totalHalaman : i.total_hal), kunciMulai: pzlInt(i.kunciMulai != null ? i.kunciMulai : i.kunci_mulai), kunciSelesai: pzlInt(i.kunciSelesai != null ? i.kunciSelesai : i.kunci_selesai),
+    isActive: aktif, status: aktif ? 'aktif' : 'tersembunyi', unggulan: aktifYa(i.unggulan), peringkat: peringkat >= 1 && peringkat <= 3 ? peringkat : 0, urut: Number(i.urut) || 0, toc
+  };
+};
+
+/* Mode demo (tanpa API_URL) */
+D.lib = [];
+demo.libList = async () => D.lib.map(x => ({ ...x }));
+demo.libUrut = async d => { (d.ids || []).forEach((id, i) => { const z = D.lib.find(x => x.id === id); if (z) z.urut = i + 1; }); return {}; };
+demo.libSimpan = async d => { const i = d.item, k = D.lib.findIndex(x => x.id === i.id); if (k >= 0) D.lib[k] = { ...i }; else D.lib.push({ ...i }); return i; };
+demo.libHapus = async d => { D.lib = D.lib.filter(x => x.id !== d.id); };
+
+async function pzLib(el) {
+  let raw;
+  try { raw = await api('libList'); }
+  catch (e) {
+    if (/Sesi/.test(e.message)) throw e;
+    el.innerHTML = `<div class="pz-note"><b>Backend PLUS LIBRARY belum terpasang.</b><br>Server menjawab: <code>${esc(e.message)}</code><br>Tempel kode dari file <code>Code.gs</code> ke proyek Apps Script, lalu <b>Deploy → Kelola deployment → Edit → Versi baru</b> (URL /exec tidak berubah), kemudian muat ulang halaman ini.</div>`;
+    return;
+  }
+  let list = (Array.isArray(raw) ? raw : (raw && raw.items) || []).map(pzlNorm);
+  list.sort((a, b) => a.urut - b.urut);
+  const F = { q: '', st: 'semua' }, muat = () => pzLib(el);
+  el.innerHTML = `<div id="pzlRoot"><div class="bar"><span><b>${list.length}</b> buku, ${list.filter(x => x.isActive).length} tampil di Web Utama</span><button class="btn" data-pzl="new">+ Tambah buku</button></div>
+    <div class="card"><div class="pz-fil"><input id="pzlq" type="search" placeholder="Cari judul, mapel, jenjang, atau kode sub bab"><select id="pzls"><option value="semua">Semua status</option><option value="aktif">Aktif</option><option value="draft">Disembunyikan</option></select></div>
+    <div id="pzlt"></div></div>
+    <p class="mu" style="margin-top:10px;font-size:12px">Perubahan langsung terbaca Web Utama (sinkron otomatis ± 2 menit atau saat halaman dibuka ulang). Lokasi file PDF tidak pernah dikirim ke pengunjung sebelum login.</p></div>`;
+  const gambar = () => {
+    const urutOn = !F.q && F.st === 'semua';
+    const r = list.filter(x => (F.st === 'semua' || (F.st === 'aktif') === x.isActive) && (!F.q || [x.judul, x.subjudul, x.mapel, x.jenjang, ...x.toc.map(t => t.kode + ' ' + t.judul)].join(' ').toLowerCase().includes(F.q)));
+    tabelHal($('#pzlt'), [
+      ['Buku', x => `<div class="pzl-bk"><span class="pzl-th pzl-th-${esc(x.warna)}">${x.coverUrl ? `<img src="${esc(x.coverUrl)}" alt="Sampul ${esc(x.judul)}" loading="lazy">` : '<i aria-hidden="true">📘</i>'}</span><div class="pz-app"><b>${esc(x.judul)}</b><small>${esc(x.subjudul || x.deskripsi)}</small></div></div>`],
+      ['Jenjang · Mapel', x => `<span class="pz-tag">${esc(x.jenjang)}</span> <small>${esc(x.mapel)}</small>`],
+      ['Unggulan', x => (x.unggulan ? '<span class="badge">⭐ Utama</span> ' : '') + (x.peringkat ? `<span class="badge st-ok">#${x.peringkat}</span>` : (x.unggulan ? '' : '—'))],
+      ['Kunci Jawaban', x => x.kunciMulai ? `Hal. ${x.kunciMulai}${x.kunciSelesai && x.kunciSelesai !== x.kunciMulai ? '–' + x.kunciSelesai : ''}` : '—'],
+      ['Isi', x => { const w = pzlPeringatan(x); return `${x.toc.length} entri · ${x.sumber === 'drive' ? 'Drive' : 'Link'}${w.length ? `<br><span class="pzl-w" title="${esc(w.join('\n'))}">⚠ ${esc(w[0])}${w.length > 1 ? ' (+' + (w.length - 1) + ' lagi)' : ''}</span>` : ''}`; }],
+      ['Status', x => `<span class="badge ${x.isActive ? 'st-ok' : 'st-off'}">${x.isActive ? 'Aktif' : 'Tersembunyi'}</span>`],
+      ['Aksi', x => `<span class="pz-act">${urutOn ? `<button class="ico" data-pzl="up" data-id="${esc(x.id)}" title="Naikkan urutan" ${list[0] === x ? 'disabled' : ''}>⬆️</button><button class="ico" data-pzl="down" data-id="${esc(x.id)}" title="Turunkan urutan" ${list[list.length - 1] === x ? 'disabled' : ''}>⬇️</button>` : ''}<button class="ico" data-pzl="edit" data-id="${esc(x.id)}" title="Ubah">✏️</button><button class="ico" data-pzl="tog" data-id="${esc(x.id)}" title="${x.isActive ? 'Sembunyikan dari Web Utama' : 'Tampilkan di Web Utama'}">${x.isActive ? '🙈' : '👁️'}</button><button class="ico" data-pzl="del" data-id="${esc(x.id)}" title="Hapus">🗑️</button></span>`]
+    ], r, { per: 6, tinggi: 460 });
+  };
+  gambar();
+  $('#pzlq').oninput = e => { F.q = e.target.value.toLowerCase().trim(); gambar(); };
+  $('#pzls').onchange = e => { F.st = e.target.value; gambar(); };
+  $('#pzlRoot').onclick = async e => {
+    const b = e.target.closest('[data-pzl]'); if (!b) return;
+    const x = list.find(i => i.id === b.dataset.id), a = b.dataset.pzl;
+    try {
+      if (a === 'new') formLib(null, list, muat);
+      else if (a === 'edit' && x) formLib(x, list, muat);
+      else if ((a === 'up' || a === 'down') && x) {
+        const i = list.indexOf(x), j = a === 'up' ? i - 1 : i + 1; if (j < 0 || j >= list.length) return;
+        [list[i], list[j]] = [list[j], list[i]]; list.forEach((z, n) => z.urut = n + 1);
+        await api('libUrut', { ids: list.map(z => z.id) }); toast('Urutan rak disimpan'); gambar();
+      }
+      else if (a === 'tog' && x) { await api('libSimpan', { item: { ...x, isActive: x.isActive ? 0 : 1, status: x.isActive ? 'tersembunyi' : 'aktif', toc: x.toc } }); toast(x.isActive ? 'Buku disembunyikan dari Web Utama' : 'Buku ditampilkan di Web Utama'); muat(); }
+      else if (a === 'del' && x && confirm(`Hapus buku "${x.judul}" dari PLUS LIBRARY?\n\nSampulnya hilang dari rak di Web Utama. File PDF-nya sendiri tidak ikut terhapus.`)) { await api('libHapus', { id: x.id }); toast('Buku dihapus'); muat(); }
+    } catch (err) { toast(err.message); }
+  };
+  if (!list.length) {
+    $('#pzlt').insertAdjacentHTML('afterend', `<div class="empty" style="text-align:center;padding:14px"><button class="btn ghost" data-pzl="seed">Isi 3 buku contoh (Matematika & Bahasa Indonesia TKA SD 2027, Kelas 5)</button><div class="mu" style="font-size:12px;margin-top:6px">Setelah itu, isi alamat PDF tiap buku lewat tombol ✏️ Ubah.</div></div>`);
+    $('#pzlRoot').addEventListener('click', async e => {
+      if (!e.target.closest('[data-pzl="seed"]')) return;
+      try { for (const [i, s] of PZL.SEED.entries()) await api('libSimpan', { item: pzlNorm({ ...s, id: pzlId(), urut: i + 1 }) }); toast('Buku contoh ditambahkan'); muat(); } catch (err) { toast(err.message); }
+    });
+  }
+}
+
+
+/* Pemeriksaan kewajaran data buku -> daftar peringatan (tidak memblokir, kecuali yang memang tak mungkin disimpan) */
+function pzlPeringatan(x) {
+  const w = [], tot = pzlInt(x.totalHalaman), km = pzlInt(x.kunciMulai), ks = pzlInt(x.kunciSelesai), toc = x.toc || [];
+  if (!(x.sumber === 'drive' ? String(x.driveId || '').trim() : String(x.pdfUrl || '').trim())) w.push('File PDF belum diisi, buku belum bisa dibuka.');
+  if (tot && km && km > tot) w.push(`Kunci jawaban mulai hal. ${km}, padahal buku hanya ${tot} halaman.`);
+  if (tot && ks && ks > tot) w.push(`Kunci jawaban berakhir di hal. ${ks}, melebihi total ${tot} halaman.`);
+  if (km && ks && ks < km) w.push('Halaman akhir kunci jawaban lebih kecil dari halaman awal.');
+  const lebih = toc.filter(t => tot && (t.hal > tot || t.kunci > tot)).length; if (lebih) w.push(`${lebih} entri daftar isi menunjuk halaman di luar total ${tot} halaman.`);
+  if (!km && toc.some(t => t.kunci)) w.push('Daftar isi memuat halaman kunci, tetapi "Kunci Jawaban mulai" masih 0, sehingga kunci tidak disembunyikan dari murid.');
+  if (km && toc.some(t => t.hal >= km && !/^(kj|kunci)/i.test(t.kode || '') && !/kunci/i.test(t.judul || ''))) w.push('Ada entri daftar isi di area kunci jawaban; murid tidak akan bisa membukanya.');
+  return w;
+}
+
+/* ---- Sampul otomatis: halaman 1 PDF -> gambar kecil (JPEG) yang disimpan bersama data buku ---- */
+const PZL_PDFJS = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/';
+let pzlPdfJanji = null;
+function pzlMuatPdfJs() {
+  if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+  if (pzlPdfJanji) return pzlPdfJanji;
+  pzlPdfJanji = new Promise((ok, no) => {
+    const s = document.createElement('script'); s.src = PZL_PDFJS + 'build/pdf.min.js'; s.async = true;
+    s.onload = () => { const t0 = Date.now(); (function tunggu() { if (window.pdfjsLib) { const g = window.pdfjsLib.GlobalWorkerOptions; if (!g.workerSrc) g.workerSrc = PZL_PDFJS + 'build/pdf.worker.min.js'; ok(window.pdfjsLib); } else if (Date.now() - t0 > 8000) { pzlPdfJanji = null; no(new Error('Pustaka PDF tidak siap.')); } else setTimeout(tunggu, 40); })(); };
+    s.onerror = () => { pzlPdfJanji = null; no(new Error('Pustaka PDF gagal dimuat. Periksa koneksi internet.')); };
+    document.head.appendChild(s);
+  });
+  return pzlPdfJanji;
+}
+function pzlKanvasKeJpeg(sumber, w0, h0) {      // turunkan ukuran/mutu sampai muat di batas sel sheet
+  for (const lebar of [320, 280, 240, 200, 160]) {
+    const sk = Math.min(1, lebar / w0), cv = document.createElement('canvas'); cv.width = Math.max(1, Math.round(w0 * sk)); cv.height = Math.max(1, Math.round(h0 * sk));
+    const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(sumber, 0, 0, cv.width, cv.height);
+    for (const q of [0.8, 0.7, 0.6, 0.5]) { const d = cv.toDataURL('image/jpeg', q); if (d.length <= PZL_COVER_MAX) return d; }
+  }
+  throw new Error('Sampul terlalu rumit untuk disimpan. Pilih gambar lain yang lebih sederhana.');
+}
+async function pzlSampulDariPdf(sumber) {      // sumber = { url } atau { data: ArrayBuffer }
+  const lib = await pzlMuatPdfJs();
+  const doc = await lib.getDocument({ ...sumber, cMapUrl: PZL_PDFJS + 'cmaps/', cMapPacked: true, standardFontDataUrl: PZL_PDFJS + 'standard_fonts/', isEvalSupported: false }).promise;
+  try {
+    const page = await doc.getPage(1), vp0 = page.getViewport({ scale: 1 }), sk = 640 / vp0.width, vp = page.getViewport({ scale: sk });
+    const cv = document.createElement('canvas'); cv.width = Math.round(vp.width); cv.height = Math.round(vp.height);
+    const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height);
+    await page.render({ canvasContext: cx, viewport: vp }).promise;
+    return pzlKanvasKeJpeg(cv, cv.width, cv.height);
+  } finally { try { doc.destroy(); } catch (e) { } }
+}
+function pzlSampulDariGambar(file) {
+  return new Promise((ok, no) => {
+    const u = URL.createObjectURL(file), im = new Image();
+    im.onload = () => { try { ok(pzlKanvasKeJpeg(im, im.naturalWidth, im.naturalHeight)); } catch (e) { no(e); } finally { URL.revokeObjectURL(u); } };
+    im.onerror = () => { URL.revokeObjectURL(u); no(new Error('Gambar tidak bisa dibaca.')); }; im.src = u;
+  });
+}
+
+function formLib(x, list, done) {
+  const c = x || { judul: '', subjudul: '', jenjang: 'SD', mapel: 'Matematika', deskripsi: '', warna: 'lav', coverUrl: '', sumber: 'link', pdfUrl: 'https://', driveId: '', totalHalaman: 0, kunciMulai: 0, kunciSelesai: 0, isActive: true, unggulan: false, peringkat: 0, toc: [] };
+  const O = (v, t, s) => `<option value="${esc(v)}" ${String(v) === String(s) ? 'selected' : ''}>${esc(t)}</option>`;
+  const m = modal(`<form id="pzlf" style="max-width:640px"><h4>${x ? 'Ubah buku PLUS LIBRARY' : 'Tambah buku PLUS LIBRARY'}</h4>
+    <label>Judul buku</label><input name="judul" maxlength="90" required value="${esc(c.judul)}" placeholder="Matematika Kelas 5 Semester 1">
+    <label>Sub judul (opsional)</label><input name="subjudul" maxlength="100" value="${esc(c.subjudul)}" placeholder="Materi dan Latihan Persiapan TKA SD">
+    <div class="two"><div><label>Jenjang</label><select name="jenjang">${PZL.JENJANG.map(v => O(v, v, c.jenjang)).join('')}</select></div>
+    <div><label>Mapel</label><select name="mapel">${PZL.MAPEL.map(v => O(v, v, c.mapel)).join('')}</select></div></div>
+    <label>Deskripsi ringkas <span class="pz-cnt" id="pzlc"></span></label><textarea name="deskripsi" rows="3" maxlength="${PZL.DESKRIPSI_MAX}" required>${esc(c.deskripsi)}</textarea>
+    <div class="two"><div><label>Warna sampul</label><select name="warna">${PZL.WARNA.map(w => O(w[0], w[1], c.warna)).join('')}</select></div>
+    <div><label>Atau alamat gambar sampul (https://)</label><input name="coverUrl" type="url" value="${/^https:/.test(c.coverUrl) ? esc(c.coverUrl) : ''}" placeholder="boleh kosong"></div></div>
+    <div class="pzl-cov"><div class="pzl-cvbox"><img id="pzl-cvimg" alt="Pratinjau sampul" hidden><span id="pzl-cvno">Belum ada sampul</span></div>
+      <div class="pzl-cvact"><b>Sampul buku</b>
+        <small class="hint">Sampul diambil dari <b>halaman 1 PDF</b> (otomatis saat Simpan bila kosong). Anda juga bisa memakai gambar sendiri.</small>
+        <div><button type="button" class="btn ghost" id="pzl-cv-pdf">📄 Ambil dari halaman 1 PDF</button> <label class="btn ghost" for="pzl-cv-file" style="display:inline-block;cursor:pointer">📁 Pilih PDF / gambar dari perangkat</label><input type="file" id="pzl-cv-file" accept="application/pdf,image/*" hidden> <button type="button" class="btn ghost" id="pzl-cv-del">Hapus</button></div>
+        <small class="hint" id="pzl-cv-info"></small></div></div>
+    <fieldset style="border:1px solid var(--line,#dbe4f3);border-radius:12px;padding:10px 12px;margin:8px 0"><legend style="font-size:12px;font-weight:700;color:var(--navy)">File PDF buku</legend>
+      <div class="two"><div><label>Sumber</label><select name="sumber"><option value="link" ${c.sumber !== 'drive' ? 'selected' : ''}>Link https (cepat, bertahap)</option><option value="drive" ${c.sumber === 'drive' ? 'selected' : ''}>Google Drive (lebih terkunci)</option></select></div>
+      <div><label>Total halaman (opsional)</label><input name="totalHalaman" type="number" min="0" max="2000" value="${c.totalHalaman || ''}"></div></div>
+      <div id="pzl-link"><label>Alamat PDF (https://)</label><input name="pdfUrl" type="url" value="${esc(c.pdfUrl)}" placeholder="https://bimbelplusnglimut.github.io/pustaka/buku.pdf"></div>
+      <div id="pzl-drive" hidden><label>ID file Google Drive</label><input name="driveId" maxlength="120" value="${esc(c.driveId)}" placeholder="1AbC...xyz (bagian di antara /d/ dan /view)"></div>
+      <small class="hint" id="pzl-hint"></small></fieldset>
+    <div class="two"><div><label>Kunci Jawaban mulai halaman (0 = tidak ada)</label><input name="kunciMulai" type="number" min="0" max="2000" value="${c.kunciMulai || 0}"></div>
+    <div><label>Kunci Jawaban sampai halaman</label><input name="kunciSelesai" type="number" min="0" max="2000" value="${c.kunciSelesai || 0}"></div></div>
+    <small class="hint">Halaman kunci disembunyikan dari Mode Siswa dan terbuka otomatis untuk Pengajar/Admin.</small>
+    <div class="pzl-wbox" id="pzl-warn" role="status" aria-live="polite" hidden></div>
+    <div class="two"><div><label>Status tampil</label><select name="isActive">${O(1, 'Aktif / Tampilkan', c.isActive ? 1 : 0)}${O(0, 'Sembunyikan sementara', c.isActive ? 1 : 0)}</select></div>
+    <div><label>Peringkat Top 3</label><select name="peringkat">${O(0, 'Tidak masuk Top 3', c.peringkat)}${O(1, '#1 (tengah, paling menonjol)', c.peringkat)}${O(2, '#2 (kiri)', c.peringkat)}${O(3, '#3 (kanan)', c.peringkat)}</select></div></div>
+    <label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" name="unggulan" value="1" ${c.unggulan ? 'checked' : ''} style="width:auto;margin:0"> Jadikan <b>Buku Utama</b> semester ini (hanya satu)</label>
+    <label style="margin-top:10px">Daftar isi bab <span class="pz-cnt" id="pzlt-c"></span></label>
+    <textarea name="toc" rows="10" spellcheck="false" style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;white-space:pre" placeholder="# Pembuka&#10;- | Sampul | 1&#10;- | Daftar Isi | 2&#10;# Bab A · Bilangan&#10;A.1 | Bilangan Cacah | 5 | 8 | 105 | nilai tempat, pembulatan">${esc(pzlTocText(c.toc))}</textarea>
+    <small class="hint">Satu baris satu entri: <code>kode | judul | halaman | halaman latihan | halaman kunci | isi singkat</code>. Baris berawalan <code>#</code> = judul grup. Kode <code>-</code> = tanpa kode. Halaman latihan, kunci, dan isi singkat boleh kosong (isi singkat dipakai pencarian topik). <a href="#" id="pzl-contoh">Isi contoh struktur Kelas 5</a></small>
+    <small class="hint" id="pzlerr" style="color:var(--bad)"></small>
+    <div class="mact"><button type="button" class="btn ghost" data-x>Batal</button><button class="btn">Simpan</button></div></form>`);
+  const f = m.querySelector('#pzlf'), ta = f.querySelector('[name=deskripsi]'), cn = m.querySelector('#pzlc'), tt = f.querySelector('[name=toc]'), tc = m.querySelector('#pzlt-c');
+  const hit = () => cn.textContent = ta.value.length + '/' + PZL.DESKRIPSI_MAX; ta.oninput = hit; hit();
+  const hitToc = () => { const r = pzlTocParse(tt.value); tc.textContent = r.toc.length + ' entri' + (r.err.length ? ', ' + r.err.length + ' baris salah' : ''); tc.style.color = r.err.length ? 'var(--bad)' : ''; }; tt.oninput = hitToc; hitToc();
+  const wb = m.querySelector('#pzl-warn');
+  const cekW = () => {
+    const w = pzlPeringatan({ sumber: f.sumber.value, pdfUrl: f.pdfUrl.value.replace(/^https?:\/\/$/i, ''), driveId: f.driveId.value, totalHalaman: f.totalHalaman.value, kunciMulai: f.kunciMulai.value, kunciSelesai: f.kunciSelesai.value, toc: pzlTocParse(tt.value).toc });
+    wb.hidden = !w.length; wb.innerHTML = w.length ? '<b>⚠ Periksa kembali</b><ul>' + w.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul>' : '';
+  };
+  ['totalHalaman', 'kunciMulai', 'kunciSelesai', 'pdfUrl', 'driveId', 'toc', 'sumber'].forEach(n => f[n].addEventListener('input', cekW)); f.sumber.addEventListener('change', cekW);
+  const sw = () => { const d = f.sumber.value === 'drive'; m.querySelector('#pzl-link').hidden = d; m.querySelector('#pzl-drive').hidden = !d;
+    m.querySelector('#pzl-hint').textContent = d ? 'Drive: file dikirim lewat server hanya setelah login (disarankan untuk buku berbayar). Berkas sangat besar (>25 MB) lebih baik pakai Link.' : 'Link: PDF dimuat bertahap oleh pembaca, tetapi alamat file dapat diketahui orang yang sudah login. Simpan di folder yang tidak dipublikasikan.'; };
+  f.sumber.onchange = sw; sw(); cekW();
+  // ---- sampul ----
+  let cov = c.coverUrl || '', covAuto = false, pdfAsal = (c.pdfUrl || '').trim();
+  const img = m.querySelector('#pzl-cvimg'), no = m.querySelector('#pzl-cvno'), info = m.querySelector('#pzl-cv-info');
+  const tampil = () => { if (cov) { img.src = cov; img.hidden = false; no.hidden = true; } else { img.removeAttribute('src'); img.hidden = true; no.hidden = false; } };
+  const pesan = (t, bad) => { info.textContent = t; info.style.color = bad ? 'var(--bad)' : ''; };
+  const urlPdf = () => { const u = pzHttps(f.pdfUrl.value); return f.sumber.value === 'link' && u ? u : ''; };
+  let janji = null;
+  const kerja = (fn, ok) => {
+    if (janji) return janji; pesan('Memproses sampul…');
+    janji = (async () => {
+      try { cov = await fn(); f.coverUrl.value = ''; tampil(); pesan(ok || 'Sampul siap. Klik Simpan untuk menyimpannya.'); return true; }
+      catch (e) { const t = String((e && (e.message || e.name)) || ''); pesan(/fetch|network|load failed|unexpected server|missing pdf|invalid pdf/i.test(t) ? 'PDF tidak bisa dibaca dari halaman admin (alamat salah, bukan PDF, atau situs lain tidak mengizinkan).' : (t || 'Gagal membuat sampul'), true); return false; } finally { janji = null; }
+    })();
+    return janji;
+  };
+  const dariPdfUrl = async () => {
+    const u = urlPdf(); if (!u) { pesan(f.sumber.value === 'drive' ? 'Sumber Google Drive: pilih berkas PDF dari perangkat Anda.' : 'Isi alamat PDF (https://) dulu, atau pilih berkas dari perangkat.', true); return false; }
+    const ok = await kerja(() => pzlSampulDariPdf({ url: u }), 'Sampul diambil dari halaman 1 PDF. Klik Simpan untuk menyimpannya.');
+    if (ok) { covAuto = true; pdfAsal = u; } else if (!/situs lain/.test(info.textContent)) { pesan(info.textContent + ' Bila PDF ada di situs lain, pilih berkas dari perangkat.', true); }
+    return ok;
+  };
+  m.querySelector('#pzl-cv-pdf').onclick = dariPdfUrl;
+  m.querySelector('#pzl-cv-del').onclick = () => { cov = ''; covAuto = false; f.coverUrl.value = ''; tampil(); pesan('Sampul dihapus: rak memakai sampul warna otomatis.'); };
+  m.querySelector('#pzl-cv-file').onchange = async e => {
+    const fl = e.target.files[0]; e.target.value = ''; if (!fl) return;
+    if (fl.size > 200 * 1024 * 1024) return pesan('Berkas terlalu besar (maks. 200 MB).', true);
+    const pdf = fl.type === 'application/pdf' || /\.pdf$/i.test(fl.name);
+    const ok = await kerja(async () => pdf ? pzlSampulDariPdf({ data: await fl.arrayBuffer() }) : pzlSampulDariGambar(fl), pdf ? 'Sampul diambil dari halaman 1 berkas PDF. Klik Simpan.' : 'Gambar sampul siap. Klik Simpan.');
+    covAuto = ok && pdf;
+  };
+  f.coverUrl.oninput = () => { const u = f.coverUrl.value.trim(); cov = pzHttps(u) || ''; covAuto = false; tampil(); };
+  f.pdfUrl.onchange = () => { if (!cov || covAuto) { const u = urlPdf(); if (u && u !== pdfAsal) { dariPdfUrl(); } } };
+  tampil();
+  m.querySelector('#pzl-contoh').onclick = e => { e.preventDefault(); tt.value = pzlTocText(PZL.SEED[2].toc); hitToc(); if (!f.kunciMulai.value || f.kunciMulai.value === '0') { f.kunciMulai.value = 72; f.kunciSelesai.value = 89; f.totalHalaman.value = 89; } };
+  f.onsubmit = async e => {
+    e.preventDefault(); const v = Object.fromEntries(new FormData(f)), er = m.querySelector('#pzlerr'); er.textContent = '';
+    const tr = pzlTocParse(v.toc); if (tr.err.length) return er.textContent = tr.err.slice(0, 3).join(' · ') + (tr.err.length > 3 ? ' …' : '');
+    const km = pzlInt(v.kunciMulai), ks = pzlInt(v.kunciSelesai), tot = pzlInt(v.totalHalaman);
+    if (km && ks && ks < km) return er.textContent = 'Halaman akhir kunci jawaban tidak boleh lebih kecil dari halaman awal.';
+    if (tot && km && km > tot) return er.textContent = 'Halaman awal kunci jawaban melebihi total halaman buku.';
+    if (tot && tr.toc.some(t => t.hal > tot)) return er.textContent = 'Ada halaman daftar isi yang melebihi total halaman (' + tot + ').';
+    // PDF boleh dikosongkan dulu (mis. buku contoh), tetapi bila diisi harus benar. Tabel menandai buku yang PDF-nya belum diisi.
+    const pdfIsi = v.sumber === 'drive' ? String(v.driveId || '').trim() : String(v.pdfUrl || '').trim().replace(/^https?:\/\/$/i, '');
+    if (pdfIsi && (v.sumber === 'drive' ? !/^[A-Za-z0-9_-]{10,}$/.test(pdfIsi) : !pzHttps(pdfIsi))) return er.textContent = v.sumber === 'drive' ? 'ID file Google Drive belum benar.' : 'Alamat PDF harus berupa alamat lengkap yang diawali https://';
+    if (String(v.coverUrl || '').trim() && !pzHttps(v.coverUrl)) return er.textContent = 'Alamat gambar sampul harus berawalan https://';
+    if (janji) { er.textContent = 'Menunggu sampul selesai diproses…'; await janji; er.textContent = ''; }
+    // sampul kosong (atau hasil otomatis dari PDF yang sudah diganti) -> ambil dari halaman 1 PDF
+    if ((!cov || (covAuto && urlPdf() && urlPdf() !== pdfAsal)) && urlPdf()) { er.textContent = 'Mengambil sampul dari halaman 1 PDF…'; await dariPdfUrl(); er.textContent = ''; }
+    const urut = x ? x.urut : (list.reduce((a, b) => Math.max(a, b.urut || 0), 0) + 1);
+    const item = pzlNorm({ ...v, coverUrl: cov, id: x ? x.id : pzlId(), urut, unggulan: !!v.unggulan, toc: tr.toc, pdfUrl: v.sumber === 'drive' ? '' : pdfIsi, driveId: v.sumber === 'drive' ? v.driveId : '' });
+    if (!item.judul) return er.textContent = 'Judul buku wajib diisi';
+    try {
+      await api('libSimpan', { item });
+      // peringkat & buku utama harus unik: lepas dari buku lain yang memakainya
+      for (const o of list) {
+        if (o.id === item.id) continue; let ubah = false; const n = { ...o };
+        if (item.unggulan && o.unggulan) { n.unggulan = false; ubah = true; }
+        if (item.peringkat && o.peringkat === item.peringkat) { n.peringkat = 0; ubah = true; }
+        if (ubah) await api('libSimpan', { item: n });
+      }
+      m.close(); toast(x ? 'Buku diperbarui' : 'Buku ditambahkan'); done();
+    } catch (err) { er.textContent = err.message; }
+  };
+}
+
+/* Halaman Kelola PLUS Zone: dua tab (PLUS LAB | PLUS LIBRARY) */
+pages.pluszone = async el => {
+  let tab = 'lab'; try { tab = sessionStorage.bp_pz_tab === 'lib' ? 'lib' : 'lab'; } catch (x) { }
+  el.innerHTML = `<div class="pzl-tabs" role="tablist" aria-label="Pilih koleksi PLUS Zone"><button type="button" role="tab" data-t="lab">🧪 PLUS LAB <small>aplikasi belajar</small></button><button type="button" role="tab" data-t="lib">📚 PLUS LIBRARY <small>buku digital</small></button></div><div id="pzSub"></div>`;
+  const sub = el.querySelector('#pzSub'), pilih = async t => {
+    tab = t; try { sessionStorage.bp_pz_tab = t; } catch (x) { }
+    el.querySelectorAll('.pzl-tabs button').forEach(b => { const on = b.dataset.t === t; b.setAttribute('aria-selected', on ? 'true' : 'false'); b.classList.toggle('on', on); });
+    sub.innerHTML = '<div class="mu" style="padding:14px">Memuat…</div>';
+    try { await (t === 'lib' ? pzLib(sub) : pzLab(sub)); } catch (e) { if (/Sesi/.test(e.message)) throw e; sub.innerHTML = `<div class="pz-note">${esc(e.message)}</div>`; }
+  };
+  el.querySelectorAll('.pzl-tabs button').forEach(b => b.onclick = () => pilih(b.dataset.t));
+  await pilih(tab);
+};
 
 /* Footer: tanggal + jam realtime perangkat */
 (function () {
