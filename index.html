@@ -297,6 +297,30 @@ tr.baru td{background:#f2fbf6}tr.baru td:first-child{box-shadow:inset 3px 0 0 #3
 .usc{font-style:italic;color:var(--mu);margin:0}
 .us .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.us .acts .btn{flex:1 1 auto}
 .ush2{margin:2px 0 10px;color:var(--mu);font-size:13px}
+
+/* Pop-up buku PLUS LIBRARY: tab + dua kolom, judul & tombol selalu terlihat */
+dialog.bk-dlg{width:min(940px,96vw);height:min(620px,94vh);height:min(620px,94dvh);max-height:none;overflow:hidden}
+.bk-dlg .mbox{padding:0;height:100%}
+#pzlf{display:flex;flex-direction:column;height:100%}
+.bk-head{padding:14px 18px 0;border-bottom:1px solid var(--ln)}.bk-head h4{margin:0 0 8px}
+.bk-tabs{display:flex;gap:4px;overflow-x:auto}
+.bk-tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:8px 12px;font:600 13px Poppins,sans-serif;color:var(--mu);cursor:pointer;white-space:nowrap}
+.bk-tabs button[aria-selected=true]{color:var(--navy);border-bottom-color:var(--or)}
+.bk-body{flex:1;min-height:0;overflow:auto;padding:12px 18px}
+.bk-pane{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}.bk-pane[hidden]{display:none}
+.bk-box{min-width:0;border:1px solid var(--ln);border-radius:12px;padding:12px}.bk-box h5{margin:0 0 8px;font-size:13px;color:var(--navy)}
+.bk-dlg input,.bk-dlg select,.bk-dlg textarea{padding:7px 10px;margin:2px 0 8px}
+.bk-dlg input[type=checkbox]{padding:0}
+.bk-dlg .btn{padding:8px 14px;font-size:13px}
+.bk-dlg .hint{margin:0 0 8px}
+.bk-dlg .pzl-cov{margin:0 0 8px}.bk-dlg .pzl-cvbox{flex-basis:76px}.bk-dlg .pzl-cvact{min-width:0}.bk-dlg .pzl-cvact .btn{margin:0 0 4px;padding:6px 10px;font-size:12px}
+.bk-foot{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 18px;border-top:1px solid var(--ln)}
+.bk-foot .mact{margin:0;flex:none}
+.bk-msg{flex:1;min-width:0;font-size:12.5px;color:var(--navy)}.bk-msg.bad{color:var(--bad)}
+.bk-load::before{content:"";display:inline-block;width:13px;height:13px;margin-right:7px;vertical-align:-2px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:bkputar .8s linear infinite}
+.btn.bk-load:disabled{opacity:.8;cursor:progress}
+@keyframes bkputar{to{transform:rotate(360deg)}}
+@media (max-width:700px){dialog.bk-dlg{height:94vh;height:94dvh}.bk-pane{grid-template-columns:minmax(0,1fr)}.bk-foot{flex-wrap:wrap}.bk-foot .mact{margin-left:auto}.bk-msg{flex-basis:100%}}
 </style>
 </head>
 <body>
@@ -558,7 +582,8 @@ function modal(html) {
   const d = document.createElement('dialog');
   d.innerHTML = `<div class="mbox">${html}</div>`; document.body.appendChild(d);
   d.addEventListener('close', () => d.remove());
-  d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-x]')) d.close(); });
+  d.addEventListener('click', e => { if (!d.dataset.sibuk && (e.target === d || e.target.closest('[data-x]'))) d.close(); });
+  d.addEventListener('cancel', e => { if (d.dataset.sibuk) e.preventDefault(); });
   d.showModal(); return d;
 }
 
@@ -2568,7 +2593,7 @@ function pzlPasangOtomatis(m, f) {
   const q = s => m.querySelector(s), info = t => q('#au-info').textContent = t;
   const isi = (n, v) => { f[n].value = v; f[n].dispatchEvent(new Event('input', { bubbles: true })); };
   const jalan = async (tombol, fn) => {
-    tombol.disabled = true; info('Membaca PDF… halaman berupa gambar bisa memakan waktu lebih lama.');
+    tombol.disabled = true; tombol.classList.add('bk-load'); info('Membaca PDF… halaman berupa gambar bisa memakan waktu lebih lama.');
     let doc;
     try {
       const file = q('#au-file').files[0], url = f.sumber.value === 'link' ? pzHttps(f.pdfUrl.value) : '';
@@ -2578,14 +2603,14 @@ function pzlPasangOtomatis(m, f) {
       isi('totalHalaman', doc.numPages);
       info(await fn(doc));
     } catch (e) { info('Gagal: ' + (e.message || e)); }
-    finally { tombol.disabled = false; try { if (doc) doc.destroy(); } catch (x) { } }
+    finally { tombol.disabled = false; tombol.classList.remove('bk-load'); try { if (doc) doc.destroy(); } catch (x) { } }
   };
   q('#au-sampul').onclick = e => jalan(e.target, async doc => {
     const r = pzlTebakSampul(await pzlBarisHalaman(doc, 1));
     if (!r) return 'Tulisan di sampul tidak terbaca. Isi manual.';
     if (f.judul.value.trim() && !confirm('Timpa detail buku yang sudah terisi?')) return 'Dibatalkan.';
     Object.keys(r).forEach(k => isi(k, k === 'deskripsi' ? r[k].slice(0, PZL.DESKRIPSI_MAX) : r[k]));
-    return 'Detail terisi. Periksa dan perbaiki bila perlu sebelum Simpan.';
+    return 'Detail terisi. Periksa di tab 2 sebelum Simpan.';
   });
   q('#au-toc').onclick = e => jalan(e.target, async doc => {
     const hal = pzlRentang(q('#au-hal').value).filter(n => n <= doc.numPages);
@@ -2604,7 +2629,7 @@ function pzlPasangOtomatis(m, f) {
       const lanjut = toc.slice(i + 1).find(t => t.hal > toc[i].hal && !/kunci|pembahasan/i.test(t.judul + ' ' + t.grup));
       isi('kunciMulai', toc[i].hal); isi('kunciSelesai', lanjut ? lanjut.hal - 1 : doc.numPages);
     }
-    return toc.length + ' entri dibuat' + (i >= 0 ? ', area kunci jawaban terdeteksi' : '') + '. Periksa hasilnya sebelum Simpan.';
+    return toc.length + ' entri dibuat' + (i >= 0 ? ', area kunci jawaban terdeteksi' : '') + '. Periksa di tab 3 sebelum Simpan.';
   });
 }
 
@@ -2650,45 +2675,62 @@ function pzlSampulDariGambar(file) {
 function formLib(x, list, done) {
   const c = x || { judul: '', subjudul: '', jenjang: 'SD', mapel: 'Matematika', deskripsi: '', warna: 'lav', coverUrl: '', sumber: 'link', pdfUrl: 'https://', driveId: '', totalHalaman: 0, kunciMulai: 0, kunciSelesai: 0, isActive: true, unggulan: false, peringkat: 0, toc: [] };
   const O = (v, t, s) => `<option value="${esc(v)}" ${String(v) === String(s) ? 'selected' : ''}>${esc(t)}</option>`;
-  const m = modal(`<form id="pzlf" style="max-width:640px">
-    <fieldset><legend>✨ Isi otomatis dari PDF (opsional)</legend>
-      <label>Berkas PDF dari perangkat (wajib untuk sumber Drive)</label><input type="file" id="au-file" accept="application/pdf">
-      <button type="button" class="btn ghost" id="au-sampul">Isi detail buku dari sampul (hal. 1)</button>
-      <div class="two"><div><label>Halaman PDF berisi daftar isi</label><input id="au-hal" value="2" placeholder="2 atau 2-3"></div>
-      <div><label>Nomor "1" di buku = halaman PDF ke</label><input id="au-awal" type="number" min="1" value="1"></div></div>
-      <button type="button" class="btn ghost" id="au-toc">Buat daftar isi otomatis</button>
-      <p class="hint" id="au-info" role="status" aria-live="polite"></p></fieldset><h4>${x ? 'Ubah buku PLUS LIBRARY' : 'Tambah buku PLUS LIBRARY'}</h4>
-    <label>Judul buku</label><input name="judul" maxlength="90" required value="${esc(c.judul)}" placeholder="Matematika Kelas 5 Semester 1">
-    <label>Sub judul (opsional)</label><input name="subjudul" maxlength="100" value="${esc(c.subjudul)}" placeholder="Materi dan Latihan Persiapan TKA SD">
-    <div class="two"><div><label>Jenjang</label><select name="jenjang">${PZL.JENJANG.map(v => O(v, v, c.jenjang)).join('')}</select></div>
-    <div><label>Mapel</label><select name="mapel">${PZL.MAPEL.map(v => O(v, v, c.mapel)).join('')}</select></div></div>
-    <label>Deskripsi ringkas <span class="pz-cnt" id="pzlc"></span></label><textarea name="deskripsi" rows="3" maxlength="${PZL.DESKRIPSI_MAX}" required>${esc(c.deskripsi)}</textarea>
-    <div class="two"><div><label>Warna sampul</label><select name="warna">${PZL.WARNA.map(w => O(w[0], w[1], c.warna)).join('')}</select></div>
-    <div><label>Atau alamat gambar sampul (https://)</label><input name="coverUrl" type="url" value="${/^https:/.test(c.coverUrl) ? esc(c.coverUrl) : ''}" placeholder="boleh kosong"></div></div>
-    <div class="pzl-cov"><div class="pzl-cvbox"><img id="pzl-cvimg" alt="Pratinjau sampul" hidden><span id="pzl-cvno">Belum ada sampul</span></div>
-      <div class="pzl-cvact"><b>Sampul buku</b>
-        <small class="hint">Sampul diambil dari <b>halaman 1 PDF</b> (otomatis saat Simpan bila kosong). Anda juga bisa memakai gambar sendiri.</small>
-        <div><button type="button" class="btn ghost" id="pzl-cv-pdf">📄 Ambil dari halaman 1 PDF</button> <label class="btn ghost" for="pzl-cv-file" style="display:inline-block;cursor:pointer">📁 Pilih PDF / gambar dari perangkat</label><input type="file" id="pzl-cv-file" accept="application/pdf,image/*" hidden> <button type="button" class="btn ghost" id="pzl-cv-del">Hapus</button></div>
-        <small class="hint" id="pzl-cv-info"></small></div></div>
-    <fieldset style="border:1px solid var(--line,#dbe4f3);border-radius:12px;padding:10px 12px;margin:8px 0"><legend style="font-size:12px;font-weight:700;color:var(--navy)">File PDF buku</legend>
+  const m = modal(`<form id="pzlf" novalidate>
+    <div class="bk-head"><h4>${x ? 'Ubah buku PLUS LIBRARY' : 'Tambah buku PLUS LIBRARY'}</h4>
+      <div class="bk-tabs" role="tablist"><button type="button" role="tab" data-tab="1">1. File PDF</button><button type="button" role="tab" data-tab="2">2. Detail &amp; sampul</button><button type="button" role="tab" data-tab="3">3. Daftar isi &amp; kunci</button></div></div>
+    <div class="bk-body">
+    <div class="bk-pane" data-pane="1">
+      <section class="bk-box"><h5>File PDF buku</h5>
       <div class="two"><div><label>Sumber</label><select name="sumber"><option value="link" ${c.sumber !== 'drive' ? 'selected' : ''}>Link https (cepat, bertahap)</option><option value="drive" ${c.sumber === 'drive' ? 'selected' : ''}>Google Drive (lebih terkunci)</option></select></div>
       <div><label>Total halaman (opsional)</label><input name="totalHalaman" type="number" min="0" max="2000" value="${c.totalHalaman || ''}"></div></div>
       <div id="pzl-link"><label>Alamat PDF (https://)</label><input name="pdfUrl" type="url" value="${esc(c.pdfUrl)}" placeholder="https://bimbelplusnglimut.github.io/pustaka/buku.pdf"></div>
       <div id="pzl-drive" hidden><label>ID file Google Drive</label><input name="driveId" maxlength="120" value="${esc(c.driveId)}" placeholder="1AbC...xyz (bagian di antara /d/ dan /view)"></div>
-      <small class="hint" id="pzl-hint"></small></fieldset>
-    <div class="two"><div><label>Kunci Jawaban mulai halaman (0 = tidak ada)</label><input name="kunciMulai" type="number" min="0" max="2000" value="${c.kunciMulai || 0}"></div>
+      <small class="hint" id="pzl-hint"></small>
+      <label>Berkas PDF dari perangkat (untuk isi otomatis &amp; sampul)</label><input type="file" id="au-file" accept="application/pdf"></section>
+      <section class="bk-box"><h5>✨ Isi otomatis dari PDF (opsional)</h5>
+      <button type="button" class="btn ghost" id="au-sampul">Isi detail buku dari sampul (hal. 1)</button>
+      <div class="two"><div><label>Halaman PDF berisi daftar isi</label><input id="au-hal" value="2" placeholder="2 atau 2-3"></div>
+      <div><label>Nomor "1" di buku = halaman PDF ke</label><input id="au-awal" type="number" min="1" value="1"></div></div>
+      <button type="button" class="btn ghost" id="au-toc">Buat daftar isi otomatis</button>
+      <p class="hint" id="au-info" role="status" aria-live="polite"></p></section>
+    </div>
+    <div class="bk-pane" data-pane="2" hidden>
+      <section class="bk-box"><label>Judul buku</label><input name="judul" maxlength="90" required value="${esc(c.judul)}" placeholder="Matematika Kelas 5 Semester 1">
+    <label>Sub judul (opsional)</label><input name="subjudul" maxlength="100" value="${esc(c.subjudul)}" placeholder="Materi dan Latihan Persiapan TKA SD">
+    <div class="two"><div><label>Jenjang</label><select name="jenjang">${PZL.JENJANG.map(v => O(v, v, c.jenjang)).join('')}</select></div>
+    <div><label>Mapel</label><select name="mapel">${PZL.MAPEL.map(v => O(v, v, c.mapel)).join('')}</select></div></div>
+    <label>Deskripsi ringkas <span class="pz-cnt" id="pzlc"></span></label><textarea name="deskripsi" rows="3" maxlength="${PZL.DESKRIPSI_MAX}" required>${esc(c.deskripsi)}</textarea></section>
+      <section class="bk-box"><div class="pzl-cov"><div class="pzl-cvbox"><img id="pzl-cvimg" alt="Pratinjau sampul" hidden><span id="pzl-cvno">Belum ada sampul</span></div>
+      <div class="pzl-cvact"><b>Sampul buku</b>
+        <small class="hint">Sampul diambil dari <b>halaman 1 PDF</b> (otomatis saat Simpan bila kosong). Anda juga bisa memakai gambar sendiri.</small>
+        <div><button type="button" class="btn ghost" id="pzl-cv-pdf">📄 Ambil dari halaman 1 PDF</button> <label class="btn ghost" for="pzl-cv-file" style="display:inline-block;cursor:pointer">📁 Pilih PDF / gambar dari perangkat</label><input type="file" id="pzl-cv-file" accept="application/pdf,image/*" hidden> <button type="button" class="btn ghost" id="pzl-cv-del">Hapus</button></div>
+        <small class="hint" id="pzl-cv-info"></small></div></div>
+    <div class="two"><div><label>Warna sampul</label><select name="warna">${PZL.WARNA.map(w => O(w[0], w[1], c.warna)).join('')}</select></div>
+    <div><label>Atau alamat gambar sampul (https://)</label><input name="coverUrl" type="url" value="${/^https:/.test(c.coverUrl) ? esc(c.coverUrl) : ''}" placeholder="boleh kosong"></div></div>
+    <div class="two"><div><label>Status tampil</label><select name="isActive">${O(1, 'Aktif / Tampilkan', c.isActive ? 1 : 0)}${O(0, 'Sembunyikan sementara', c.isActive ? 1 : 0)}</select></div>
+    <div><label>Peringkat Top 3</label><select name="peringkat">${O(0, 'Tidak masuk Top 3', c.peringkat)}${O(1, '#1 (tengah, paling menonjol)', c.peringkat)}${O(2, '#2 (kiri)', c.peringkat)}${O(3, '#3 (kanan)', c.peringkat)}</select></div></div>
+    <label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" name="unggulan" value="1" ${c.unggulan ? 'checked' : ''} style="width:auto;margin:0"> Jadikan <b>Buku Utama</b> semester ini (hanya satu)</label></section>
+    </div>
+    <div class="bk-pane" data-pane="3" hidden>
+      <section class="bk-box"><div class="two"><div><label>Kunci Jawaban mulai halaman (0 = tidak ada)</label><input name="kunciMulai" type="number" min="0" max="2000" value="${c.kunciMulai || 0}"></div>
     <div><label>Kunci Jawaban sampai halaman</label><input name="kunciSelesai" type="number" min="0" max="2000" value="${c.kunciSelesai || 0}"></div></div>
     <label>Perlakuan halaman kunci untuk murid</label><select name="kunciMode"><option value="buka" ${c.kunciMode === 'buka' ? 'selected' : ''}>Ditampilkan (murid boleh melihat)</option><option value="kunci" ${c.kunciMode !== 'hilang' && c.kunciMode !== 'buka' ? 'selected' : ''}>Dikunci (tampil bergembok)</option><option value="hilang" ${c.kunciMode === 'hilang' ? 'selected' : ''}>Dihilangkan (tidak disebut di daftar isi)</option></select>
     <small class="hint">Berlaku dari halaman "mulai" sampai "sampai" (0 = hingga akhir). Pengajar/Admin tetap bisa membukanya.</small>
-    <div class="pzl-wbox" id="pzl-warn" role="status" aria-live="polite" hidden></div>
-    <div class="two"><div><label>Status tampil</label><select name="isActive">${O(1, 'Aktif / Tampilkan', c.isActive ? 1 : 0)}${O(0, 'Sembunyikan sementara', c.isActive ? 1 : 0)}</select></div>
-    <div><label>Peringkat Top 3</label><select name="peringkat">${O(0, 'Tidak masuk Top 3', c.peringkat)}${O(1, '#1 (tengah, paling menonjol)', c.peringkat)}${O(2, '#2 (kiri)', c.peringkat)}${O(3, '#3 (kanan)', c.peringkat)}</select></div></div>
-    <label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" name="unggulan" value="1" ${c.unggulan ? 'checked' : ''} style="width:auto;margin:0"> Jadikan <b>Buku Utama</b> semester ini (hanya satu)</label>
-    <label style="margin-top:10px">Daftar isi bab <span class="pz-cnt" id="pzlt-c"></span></label>
-    <textarea name="toc" rows="10" spellcheck="false" style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;white-space:pre" placeholder="# Pembuka&#10;- | Sampul | 1&#10;- | Daftar Isi | 2&#10;# Bab A · Bilangan&#10;A.1 | Bilangan Cacah | 5 | 8 | 105 | nilai tempat, pembulatan">${esc(pzlTocText(c.toc))}</textarea>
-    <small class="hint">Satu baris satu entri: <code>kode | judul | halaman | halaman latihan | halaman kunci | isi singkat</code>. Baris berawalan <code>#</code> = judul grup. Kode <code>-</code> = tanpa kode. Halaman latihan, kunci, dan isi singkat boleh kosong (isi singkat dipakai pencarian topik). <a href="#" id="pzl-contoh">Isi contoh struktur Kelas 5</a></small>
-    <small class="hint" id="pzlerr" style="color:var(--bad)"></small>
-    <div class="mact"><button type="button" class="btn ghost" data-x>Batal</button><button class="btn">Simpan</button></div></form>`);
+    <div class="pzl-wbox" id="pzl-warn" role="status" aria-live="polite" hidden></div></section>
+      <section class="bk-box"><label>Daftar isi bab <span class="pz-cnt" id="pzlt-c"></span></label>
+    <textarea name="toc" rows="12" spellcheck="false" style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;white-space:pre" placeholder="# Pembuka&#10;- | Sampul | 1&#10;- | Daftar Isi | 2&#10;# Bab A · Bilangan&#10;A.1 | Bilangan Cacah | 5 | 8 | 105 | nilai tempat, pembulatan">${esc(pzlTocText(c.toc))}</textarea>
+    <small class="hint">Satu baris satu entri: <code>kode | judul | halaman | halaman latihan | halaman kunci | isi singkat</code>. Baris berawalan <code>#</code> = judul grup. Kode <code>-</code> = tanpa kode. Halaman latihan, kunci, dan isi singkat boleh kosong (isi singkat dipakai pencarian topik). <a href="#" id="pzl-contoh">Isi contoh struktur Kelas 5</a></small></section>
+    </div></div>
+    <div class="bk-foot"><div class="bk-msg" id="pzlerr" role="status" aria-live="polite"></div>
+    <div class="mact"><button type="button" class="btn ghost" data-x>Batal</button><button class="btn" id="bk-simpan">Simpan</button></div></div></form>`);
+  m.classList.add('bk-dlg');
+  const bukaTab = n => {
+    m.querySelectorAll('.bk-pane').forEach(p => p.hidden = p.dataset.pane !== String(n));
+    m.querySelectorAll('.bk-tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === String(n))));
+    m.querySelector('.bk-body').scrollTop = 0;
+  };
+  m.querySelectorAll('.bk-tabs button').forEach(b => b.onclick = () => bukaTab(b.dataset.tab));
+  bukaTab(1);
   const f = m.querySelector('#pzlf'), ta = f.querySelector('[name=deskripsi]'), cn = m.querySelector('#pzlc'), tt = f.querySelector('[name=toc]'), tc = m.querySelector('#pzlt-c');
   const hit = () => cn.textContent = ta.value.length + '/' + PZL.DESKRIPSI_MAX; ta.oninput = hit; hit();
   const hitToc = () => { const r = pzlTocParse(tt.value); tc.textContent = r.toc.length + ' entri' + (r.err.length ? ', ' + r.err.length + ' baris salah' : ''); tc.style.color = r.err.length ? 'var(--bad)' : ''; }; tt.oninput = hitToc; hitToc();
@@ -2709,10 +2751,10 @@ function formLib(x, list, done) {
   const urlPdf = () => { const u = pzHttps(f.pdfUrl.value); return f.sumber.value === 'link' && u ? u : ''; };
   let janji = null;
   const kerja = (fn, ok) => {
-    if (janji) return janji; pesan('Memproses sampul…');
+    if (janji) return janji; pesan('Memproses sampul…'); info.classList.add('bk-load');
     janji = (async () => {
       try { cov = await fn(); f.coverUrl.value = ''; tampil(); pesan(ok || 'Sampul siap. Klik Simpan untuk menyimpannya.'); return true; }
-      catch (e) { const t = String((e && (e.message || e.name)) || ''); pesan(/fetch|network|load failed|unexpected server|missing pdf|invalid pdf/i.test(t) ? 'PDF tidak bisa dibaca dari halaman admin (alamat salah, bukan PDF, atau situs lain tidak mengizinkan).' : (t || 'Gagal membuat sampul'), true); return false; } finally { janji = null; }
+      catch (e) { const t = String((e && (e.message || e.name)) || ''); pesan(/fetch|network|load failed|unexpected server|missing pdf|invalid pdf/i.test(t) ? 'PDF tidak bisa dibaca dari halaman admin (alamat salah, bukan PDF, atau situs lain tidak mengizinkan).' : (t || 'Gagal membuat sampul'), true); return false; } finally { janji = null; info.classList.remove('bk-load'); }
     })();
     return janji;
   };
@@ -2735,34 +2777,58 @@ function formLib(x, list, done) {
   f.pdfUrl.onchange = () => { if (!cov || covAuto) { const u = urlPdf(); if (u && u !== pdfAsal) { dariPdfUrl(); } } };
   tampil();
   m.querySelector('#pzl-contoh').onclick = e => { e.preventDefault(); tt.value = pzlTocText(PZL.SEED[2].toc); hitToc(); if (!f.kunciMulai.value || f.kunciMulai.value === '0') { f.kunciMulai.value = 72; f.kunciSelesai.value = 89; f.totalHalaman.value = 89; } };
+  const idBuku = x ? x.id : pzlId();   // tetap sama bila Simpan diulang, agar buku tidak ganda
+  const er = m.querySelector('#pzlerr'), btn = m.querySelector('#bk-simpan'), batal = m.querySelector('.mact [data-x]');
+  let jam = 0;
+  const salah = (teks, tab, nama) => { bukaTab(tab); er.className = 'bk-msg bad'; er.textContent = teks; if (nama && f[nama]) f[nama].focus(); };
+  const tahap = teks => {
+    clearInterval(jam); const mulai = Date.now(); er.className = 'bk-msg bk-load';
+    const tulis = () => { const d = Math.round((Date.now() - mulai) / 1000); er.textContent = teks + (d >= 3 ? ' (' + d + ' detik)' : ''); };
+    tulis(); jam = setInterval(tulis, 1000);
+  };
+  const sibuk = on => {
+    if (on) m.dataset.sibuk = '1'; else { delete m.dataset.sibuk; clearInterval(jam); }
+    btn.disabled = batal.disabled = on; btn.classList.toggle('bk-load', on); btn.textContent = on ? 'Menyimpan…' : 'Simpan';
+    m.querySelector('.bk-body').inert = on;
+  };
+  const batasi = (janjiKerja, ms) => Promise.race([janjiKerja, tunda(ms).then(() => false)]);
   f.onsubmit = async e => {
-    e.preventDefault(); const v = Object.fromEntries(new FormData(f)), er = m.querySelector('#pzlerr'); er.textContent = '';
-    const tr = pzlTocParse(v.toc); if (tr.err.length) return er.textContent = tr.err.slice(0, 3).join(' · ') + (tr.err.length > 3 ? ' …' : '');
+    e.preventDefault(); if (m.dataset.sibuk) return;
+    const v = Object.fromEntries(new FormData(f)); er.className = 'bk-msg'; er.textContent = '';
+    if (!String(v.judul || '').trim()) return salah('Judul buku wajib diisi.', 2, 'judul');
+    if (!String(v.deskripsi || '').trim()) return salah('Deskripsi ringkas wajib diisi.', 2, 'deskripsi');
+    if (String(v.coverUrl || '').trim() && !pzHttps(v.coverUrl)) return salah('Alamat gambar sampul harus berawalan https://', 2, 'coverUrl');
+    // PDF boleh dikosongkan dulu (mis. buku contoh), tetapi bila diisi harus benar.
+    const drive = v.sumber === 'drive';
+    const pdfIsi = drive ? String(v.driveId || '').trim() : String(v.pdfUrl || '').trim().replace(/^https?:\/\/$/i, '');
+    if (pdfIsi && (drive ? !/^[A-Za-z0-9_-]{10,120}$/.test(pdfIsi) : !pzHttps(pdfIsi))) return salah(drive ? 'ID file Google Drive belum benar.' : 'Alamat PDF harus berupa alamat lengkap yang diawali https://', 1, drive ? 'driveId' : 'pdfUrl');
     const km = pzlInt(v.kunciMulai), ks = pzlInt(v.kunciSelesai), tot = pzlInt(v.totalHalaman);
-    if (km && ks && ks < km) return er.textContent = 'Halaman akhir kunci jawaban tidak boleh lebih kecil dari halaman awal.';
-    if (tot && km && km > tot) return er.textContent = 'Halaman awal kunci jawaban melebihi total halaman buku.';
-    if (tot && tr.toc.some(t => t.hal > tot)) return er.textContent = 'Ada halaman daftar isi yang melebihi total halaman (' + tot + ').';
-    // PDF boleh dikosongkan dulu (mis. buku contoh), tetapi bila diisi harus benar. Tabel menandai buku yang PDF-nya belum diisi.
-    const pdfIsi = v.sumber === 'drive' ? String(v.driveId || '').trim() : String(v.pdfUrl || '').trim().replace(/^https?:\/\/$/i, '');
-    if (pdfIsi && (v.sumber === 'drive' ? !/^[A-Za-z0-9_-]{10,}$/.test(pdfIsi) : !pzHttps(pdfIsi))) return er.textContent = v.sumber === 'drive' ? 'ID file Google Drive belum benar.' : 'Alamat PDF harus berupa alamat lengkap yang diawali https://';
-    if (String(v.coverUrl || '').trim() && !pzHttps(v.coverUrl)) return er.textContent = 'Alamat gambar sampul harus berawalan https://';
-    if (janji) { er.textContent = 'Menunggu sampul selesai diproses…'; await janji; er.textContent = ''; }
-    // sampul kosong (atau hasil otomatis dari PDF yang sudah diganti) -> ambil dari halaman 1 PDF
-    if ((!cov || (covAuto && urlPdf() && urlPdf() !== pdfAsal)) && urlPdf()) { er.textContent = 'Mengambil sampul dari halaman 1 PDF…'; await dariPdfUrl(); er.textContent = ''; }
-    const urut = x ? x.urut : (list.reduce((a, b) => Math.max(a, b.urut || 0), 0) + 1);
-    const item = pzlNorm({ ...v, coverUrl: cov, id: x ? x.id : pzlId(), urut, unggulan: !!v.unggulan, toc: tr.toc, pdfUrl: v.sumber === 'drive' ? '' : pdfIsi, driveId: v.sumber === 'drive' ? v.driveId : '' });
-    if (!item.judul) return er.textContent = 'Judul buku wajib diisi';
+    if (tot > 2000) return salah('Total halaman maksimal 2000.', 1, 'totalHalaman');
+    if (km > 2000 || ks > 2000) return salah('Halaman kunci jawaban maksimal 2000.', 3, 'kunciMulai');
+    const tr = pzlTocParse(v.toc); if (tr.err.length) return salah(tr.err.slice(0, 3).join(' · ') + (tr.err.length > 3 ? ' …' : ''), 3, 'toc');
+    if (km && ks && ks < km) return salah('Halaman akhir kunci jawaban tidak boleh lebih kecil dari halaman awal.', 3, 'kunciSelesai');
+    if (tot && km && km > tot) return salah('Halaman awal kunci jawaban melebihi total halaman buku.', 3, 'kunciMulai');
+    if (tot && tr.toc.some(t => t.hal > tot)) return salah('Ada halaman daftar isi yang melebihi total halaman (' + tot + ').', 3, 'toc');
+    sibuk(true);
     try {
+      if (janji) { tahap('Menunggu sampul selesai diproses…'); await batasi(janji, 25000); }
+      // sampul kosong (atau hasil otomatis dari PDF yang sudah diganti) -> ambil dari halaman 1 PDF; gagal/lama tidak menghalangi simpan
+      const berkas = m.querySelector('#au-file').files[0];
+      if (!cov && berkas) { tahap('Membuat sampul dari halaman 1 PDF…'); await batasi(kerja(async () => pzlSampulDariPdf({ data: await berkas.arrayBuffer() })), 25000); }
+      else if ((!cov || (covAuto && urlPdf() && urlPdf() !== pdfAsal)) && urlPdf()) { tahap('Mengambil sampul dari halaman 1 PDF…'); await batasi(dariPdfUrl(), 25000); }
+      const urut = x ? x.urut : (list.reduce((a, b) => Math.max(a, b.urut || 0), 0) + 1);
+      const item = pzlNorm({ ...v, coverUrl: cov, id: idBuku, urut, unggulan: !!v.unggulan, toc: tr.toc, pdfUrl: drive ? '' : pdfIsi, driveId: drive ? pdfIsi : '' });
+      tahap('Menyimpan ke server, mohon tunggu…');
       await api('libSimpan', { item });
       // peringkat & buku utama harus unik: lepas dari buku lain yang memakainya
       for (const o of list) {
         if (o.id === item.id) continue; let ubah = false; const n = { ...o };
         if (item.unggulan && o.unggulan) { n.unggulan = false; ubah = true; }
         if (item.peringkat && o.peringkat === item.peringkat) { n.peringkat = 0; ubah = true; }
-        if (ubah) await api('libSimpan', { item: n });
+        if (ubah) { tahap('Merapikan peringkat buku lain…'); await api('libSimpan', { item: n }); }
       }
-      m.close(); toast(x ? 'Buku diperbarui' : 'Buku ditambahkan'); done();
-    } catch (err) { er.textContent = err.message; }
+      sibuk(false); m.close(); toast(x ? 'Buku diperbarui' : 'Buku ditambahkan'); done();
+    } catch (err) { sibuk(false); er.className = 'bk-msg bad'; er.textContent = 'Gagal menyimpan: ' + err.message; }
   };
 }
 
